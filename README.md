@@ -105,9 +105,14 @@ The AI page shows how many requests and tokens each video used.
 
 ![Four AI services set up in order](docs/ai-services.jpg)
 
+### Light and dark
+
+Switch with the button in the top right corner. Until you press it, SudoClip follows your computer's setting.
+
+![All videos in dark mode](docs/dark.jpg)
+
 ### And also
 
-- **Light and dark mode.** Switch with the button in the top right corner.
 - **One owner, one login.** An email and password. If you forget the password, you reset it from the terminal.
 - **Storage page.** See how much space the downloaded videos take and delete them. The clips stay.
 - **Three spoken languages:** English, Arabic and Russian.
