@@ -29,6 +29,7 @@ The first SudoClip release.
 ### Posting and numbers
 
 - Posts to YouTube, Instagram, TikTok, X, LinkedIn and Threads.
+- Connect several accounts on the same network.
 - Schedule one clip or many. There is no daily limit in SudoClip itself; the networks still have theirs.
 - Analytics page for YouTube and Instagram: views, likes and comments by day, account and clip.
 - Campaigns: browse, save, and add a campaign's logo, text and hashtags to its clips.
@@ -39,7 +40,6 @@ The first SudoClip release.
 - An AI page with the requests and tokens each video used.
 - One owner login, with a password reset from the terminal.
 - Storage page to delete downloaded videos and keep the clips.
-- Alerts through Discord or Telegram.
 
 ### Known limits
 

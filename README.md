@@ -82,6 +82,13 @@ the calendar, or let finished clips post themselves with a gap between them.
 
 ![The posting schedule](docs/schedule.jpg)
 
+### Many accounts
+
+Connect more than one account on the same network, such as two YouTube channels and two Instagram pages, and choose
+where each clip goes. You sign in once for each account, and can disconnect any of them later.
+
+![Several accounts connected on the Settings page](docs/accounts.jpg)
+
 ### Analytics
 
 Views, likes and comments for what you posted to YouTube and Instagram, by day, by account and by clip.
@@ -95,11 +102,12 @@ can also pick one for a single video. SudoClip works with Gemini, OpenAI, Grok, 
 models on your own machine through Ollama or LM Studio, and any other service that speaks the OpenAI chat format.
 The AI page shows how many requests and tokens each video used.
 
+![Four AI services set up in order](docs/ai-services.jpg)
+
 ### And also
 
 - **One owner, one login.** An email and password. If you forget the password, you reset it from the terminal.
 - **Storage page.** See how much space the downloaded videos take and delete them. The clips stay.
-- **Phone alerts** through Discord or Telegram.
 - **Three spoken languages:** English, Arabic and Russian.
 - **Works on a phone browser** too.
 
