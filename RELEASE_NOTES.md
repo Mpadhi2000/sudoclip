@@ -1,5 +1,25 @@
 # Release notes
 
+## 1.2.0 (31 December 2026)
+
+SudoClip has a dark mode.
+
+### New
+
+- Switch between light and dark with the sun or moon button in the top right corner.
+- Until you press it, SudoClip follows your computer's light or dark setting. After that it remembers your choice in that browser.
+- The pages, pop-ups, Studio and the login page all have dark colors.
+
+### Changed
+
+- The button that shows your connected accounts moved a little to the left to make room.
+
+### Good to know
+
+- Caption previews and videos look the same in both modes, because they show how your clip will look when it is posted.
+- Studio uses the mode you picked, but the button is not on that screen. Switch before you open it.
+- The light colors have not changed.
+
 ## 1.1.0 (31 December 2026)
 
 Connecting more than one YouTube account is easier.
