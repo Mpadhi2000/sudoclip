@@ -121,6 +121,35 @@ def connect(cl, pf, code="code1"):
 loc, back = connect(cl, "youtube")
 check("YouTube: Google's page, asking to upload", (loc.netloc, "youtube.upload" in parse_qs(loc.query)["scope"][0]), ("accounts.google.com", True))
 check("YouTube: back on Connected apps, connected", (back.status_code, back.headers["location"].startswith("/app/settings/apps?connected=youtube")), (303, True))
+check("YouTube: Google lists the accounts to pick from, so a second one can be added", parse_qs(loc.query)["prompt"], ["select_account consent"])
+first_get = accounts.httpx.get
+accounts.httpx.get = lambda url, **k: R(200, {"items": [{"id": "UC456", "snippet": {"title": "Second Channel"}}]}) if url.endswith("/youtube/v3/channels") else first_get(url, **k)
+connect(cl, "youtube")
+accounts.httpx.get = first_get
+two = [x for x in cl.get("/api/accounts").json() if x["platform"] == "youtube"]
+check("YouTube: a second channel is added beside the first, with the same app", sorted(x["name"] for x in two), ["My Channel", "Second Channel"])
+cl.delete("/api/accounts/yt_UC456", headers=ORIGIN)
+# ---- one more account with a Google app of its own
+own = {"client_id": "g-other-456.apps", "client_secret": "other-secret-value"}
+check("another website can't start it", cl.post("/api/apps/youtube/connect", json=own, headers={"Origin": "https://evil.example"}).status_code, 403)
+check("both the id and the secret are needed", [cl.post("/api/apps/youtube/connect", json={**own, k: ""}, headers=ORIGIN).status_code for k in own], [400, 400])
+r = cl.post("/api/apps/youtube/connect", json=own, headers=ORIGIN)
+q = parse_qs(urlparse(r.json()["url"]).query)
+check("Google is asked with that app, and its secret stays here", (q["client_id"][0], "other-secret-value" in r.text), ("g-other-456.apps", False))
+accounts.httpx.get = lambda url, **k: R(200, {"items": [{"id": "UC789", "snippet": {"title": "Own App"}}]}) if url.endswith("/youtube/v3/channels") else first_get(url, **k)
+used, first_post = [], accounts.httpx.post
+accounts.httpx.post = lambda url, **k: (used.append((k["data"]["client_id"], k["data"]["client_secret"])), first_post(url, **k))[1]
+back = cl.get("/oauth/youtube/callback", params={"code": "code1", "state": q["state"][0]})
+accounts.httpx.get = first_get
+check("it connects beside the first, with its own app", ("connected=youtube" in back.headers["location"], used), (True, [("g-other-456.apps", "other-secret-value")]))
+with ctx.as_user(user.id):
+    for i, want in (("yt_UC789", "g-other-456.apps"), ("yt_UC123", "g-client-123.apps")):
+        used.clear(); accounts._yt_token({**accounts.get(i), "expires": 0})
+        check(f"{i}: its sign-in is renewed with the app that made it", [u[0] for u in used], [want])
+accounts.httpx.post = first_post
+check("no page data ever holds the secret", "other-secret-value" in cl.get("/api/accounts").text + cl.get("/api/apps").text + cl.get("/api/status").text, False)
+check("the saved app is untouched", accounts.app_keys("google")[0], "g-client-123.apps")
+cl.delete("/api/accounts/yt_UC789", headers=ORIGIN)
 loc, back = connect(cl, "instagram", "igcode#_")
 q = parse_qs(loc.query)
 check("Instagram: Instagram's own page, with publishing permission", (loc.netloc, q["client_id"][0], "instagram_business_content_publish" in q["scope"][0]),

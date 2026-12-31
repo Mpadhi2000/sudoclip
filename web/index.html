@@ -6522,22 +6522,23 @@ async function drawSettings() {
            "Under <b>Use cases, Threads, Settings</b>, add the address below as a redirect callback URL.", "Paste the <b>Threads app ID</b> and <b>Threads app secret</b> (not the main app ID) here."],
           "Threads fetches each clip from this server, so SudoClip needs a public https address. Until Meta approves your app, only Threads testers you add can connect."]};
       const card = (pf, name, logo, bg, desc) => {
-        const accs = mine(pf), st = setup?.[pf], open = S.setupOpen === pf, g = GUIDE[pf];
+        const accs = mine(pf), st = setup?.[pf], open = S.setupOpen === pf, g = GUIDE[pf], more = pf === "youtube" && ok[pf] && accs.length > 0;   // more: one more account, which may use a Google app of its own
         // the saved app can be changed or deleted only while no account is connected with it
-        const act = (ok[pf] ? `<a class="btn sm primary" href="/oauth/${pf}/start">${ic("plus")}${accs.length ? "Add another" : "Connect"}</a>`
+        const act = (more ? `<button class="btn sm${open ? " ghost" : " primary"}" data-act="appsetup" data-p="${pf}" aria-expanded="${open}">${open ? "Close" : `${ic("plus")}Add another`}</button>`
+            : ok[pf] ? `<a class="btn sm primary" href="/oauth/${pf}/start">${ic("plus")}${accs.length ? "Add another" : "Connect"}</a>`
             : `<button class="btn sm${open ? " ghost" : ""}" data-act="appsetup" data-p="${pf}" aria-expanded="${open}">${open ? "Close" : "Set up"}</button>`)
           + (ok[pf] && !accs.length ? `<button class="btn sm ghost" data-act="appsetup" data-p="${pf}" aria-expanded="${open}" aria-label="${open ? "Close" : "Edit"} the ${name} app">${open ? "Close" : "Edit"}</button>` : "")
           + (st?.from_dashboard && !accs.length ? `<button class="btn sm ghost" data-act="appdelete" data-p="${pf}" data-n="${name}" aria-label="Delete the ${name} app">Delete</button>` : "");
         const panel = open && st ? `<div class="appsetup">
-            <div class="as-top"><p class="sub">Make your own ${name} app once, in about five minutes.</p><a class="btn sm" href="${g[0]}" target="_blank" rel="noopener">Open ${g[1].replace(/^the /, "")} ${ic("upright")}</a></div>
+            <div class="as-top"><p class="sub">${more ? "Paste the Client ID and Client secret of the other account's Google app. They are used for that account only. Need to make one? Follow these steps." : `Make your own ${name} app once, in about five minutes.`}</p><a class="btn sm" href="${g[0]}" target="_blank" rel="noopener">Open ${g[1].replace(/^the /, "")} ${ic("upright")}</a></div>
             <ol>${g[2].map((x, i) => `<li><span class="zn-n">${i + 1}</span><span>${x}</span></li>`).join("")}</ol>
             <div class="copyrow"><code>${esc(st.redirect)}</code><button class="btn sm" data-act="copytext" data-t="${esc(st.redirect)}">${ic("copy")}Copy</button></div>
             ${!st.https && pf !== "youtube" && pf !== "twitter" ? `<p class="warnline">${name} only accepts https addresses. Put SudoClip on a domain with https (or a tunnel) and set SUDOCLIP_PUBLIC_URL to it first.</p>` : ""}
-            <div class="fields"><label class="f">${esc(st.id_label)}<input id="app_id" placeholder="${st.ready ? "Saved: " + esc(st.id_hint) + ". Paste a new one to replace it" : ""}" autocomplete="off" spellcheck="false"></label>
-              <label class="f">${esc(st.secret_label)}<input id="app_secret" type="password" placeholder="${st.ready ? "Saved. Paste a new one to replace it" : ""}" autocomplete="off"></label>
+            <div class="fields"><label class="f">${esc(st.id_label)}<input id="app_id" placeholder="${st.ready && !more ? "Saved: " + esc(st.id_hint) + ". Paste a new one to replace it" : ""}" autocomplete="off" spellcheck="false"></label>
+              <label class="f">${esc(st.secret_label)}<input id="app_secret" type="password" placeholder="${st.ready && !more ? "Saved. Paste a new one to replace it" : ""}" autocomplete="off"></label>
               ${st.config_label ? `<label class="f span">${esc(st.config_label)}<input id="app_config" placeholder="${st.facebook ? "Saved: " + esc(st.config_hint) + ". Paste a new one to replace it" : "Leave empty to use Instagram's own login"}" autocomplete="off" spellcheck="false" inputmode="numeric"></label>` : ""}</div>
             <p class="sub">${g[3]}</p>
-            <div class="row"><button class="btn primary" data-act="appsave" data-p="${pf}">Save</button></div></div>` : "";
+            <div class="row">${more ? `<button class="btn primary" data-act="appconnect">Continue with Google</button><a class="btn ghost" href="/oauth/${pf}/start">Use my saved app instead</a>` : `<button class="btn primary" data-act="appsave" data-p="${pf}">Save</button>`}</div></div>` : "";
         return `<div class="appcard"><div class="apphead"><span class="applogo">${logo}</span>
           <div class="apptx"><b>${name}${accs.length ? `<span class="appn">${accs.length} connected</span>` : ""}</b><span>${desc}</span></div><div class="appact">${act}</div></div>${listOf(accs)}${panel}</div>`;
       };
@@ -8774,6 +8775,10 @@ document.addEventListener("click", async e => {
     if (a === "appsave") {
       await send("/api/apps", {platform: d.p, client_id: $("#app_id").value, client_secret: $("#app_secret").value, config_id: $("#app_config")?.value ?? null}, "PUT");
       S.setupOpen = ""; S.status = await api("/api/status"); toast("Saved. People can connect now.", "ok"); return drawSettings();
+    }
+    if (a === "appconnect") {
+      const r = await send("/api/apps/youtube/connect", {client_id: $("#app_id").value, client_secret: $("#app_secret").value});
+      return location.assign(r.url);
     }
     if (a === "appdelete") {
       if (!await ask(`Delete the ${d.n} app?`, `Its saved ID and secret are removed. ${d.n} accounts connected with it leave SudoClip too, and posts still waiting for them will fail.`, "Delete", true)) return;

@@ -124,6 +124,11 @@ In **Settings → Connected apps**, press **Set up** beside a network and follow
 
 Google allows about 100 uploads a day for each project, free of charge.
 
+**More than one Google account:** press **Add another**. Paste the Client ID and Client secret of the other
+account's Google app, or press **Use my saved app instead**: one app can sign in many accounts.
+If Google says **Access blocked**, open **Audience**. If the app is **Internal**, press **Make external**. If it is in testing,
+add that email under **Test users**, or publish the app.
+
 ### Or Zernio: one key for six networks
 
 [Zernio][zernio] posts to YouTube, Instagram, TikTok, X, LinkedIn and Threads through one API

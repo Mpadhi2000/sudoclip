@@ -20,7 +20,7 @@ import httpx
 from . import config, ctx
 
 _lock = threading.RLock()
-_states: dict = {}   # one-time values for the connect redirects: state -> (user id, when, platform)
+_states: dict = {}   # one-time values for the connect redirects: state -> (user id, when, platform, the account's own app)
 
 SECRET_KEYS = ("discord_webhook", "telegram_token")
 SETTING_DEFAULTS = {"discord_webhook": "", "telegram_token": "", "telegram_chat": "", "paused": False,
@@ -161,6 +161,16 @@ def _apps_write(data: dict):
     _apps_seen["at"] = None
 
 
+def account_app(cid, secret) -> tuple:
+    """A Google app typed in for one account only. It is saved with that account, once its sign-in works."""
+    cid, secret = str(cid or "").strip(), str(secret or "").strip()
+    if not re.fullmatch(r"[\w.\-]{4,200}", cid):
+        raise ValueError("Paste the Client ID exactly as Google shows it.")
+    if not secret or len(secret) > 300:
+        raise ValueError("Paste the Client secret too.")
+    return cid, secret
+
+
 def save_app(platform: str, cid: str, secret: str, config_id=None) -> dict:
     """Save the server's app for a platform, from the dashboard. An empty secret keeps the saved one."""
     if platform not in APP_FOR:
@@ -192,15 +202,15 @@ def forget_app(platform: str) -> dict:
     with _lock:
         if APP_FOR[platform] in _apps_saved():
             _apps_write({k: v for k, v in _apps_saved().items() if k != APP_FOR[platform]})
-            _write("accounts.json", [a for a in _all() if a["platform"] != platform or a.get("via") == "zernio"])
+            _write("accounts.json", [a for a in _all() if a["platform"] != platform or a.get("via") == "zernio" or a.get("app")])
     return apps_public()
 
 
-def _new_state(platform: str) -> str:
+def _new_state(platform: str, app=None) -> str:
     state = secrets.token_urlsafe(16)
     for k in [k for k, v in list(_states.items()) if time.time() - v[1] > 900]:
         _states.pop(k, None)
-    _states[state] = (ctx.uid(), time.time(), platform)
+    _states[state] = (ctx.uid(), time.time(), platform, app)
     return state
 
 
@@ -208,20 +218,22 @@ def _take_state(state: str, platform: str):
     got = _states.pop(state or "", None)
     if not got or got[0] != ctx.uid() or got[2] != platform or time.time() - got[1] > 900:
         raise ValueError("This sign-in has expired. Press Connect again.")
+    return got[3]
 
 
-def connect_url(platform: str) -> str:
-    """Where the Connect button sends the browser: the platform's own sign-in page."""
+def connect_url(platform: str, app=None) -> str:
+    """Where the Connect button sends the browser: the platform's own sign-in page. `app`: (id, secret) of a Google
+    app for this one account, instead of the saved one."""
     if platform not in APP_FOR:
         raise ValueError("Unknown platform.")
-    if not can_connect(platform):
+    if not app and not can_connect(platform):
         raise ValueError(f"Connecting {PLATFORM_NAMES[platform]} isn't set up on this server yet.")
-    cid, _ = app_keys(APP_FOR[platform])
-    state, redirect = _new_state(platform), redirect_for(platform)
+    cid, _ = app or app_keys(APP_FOR[platform])
+    state, redirect = _new_state(platform, app), redirect_for(platform)
     if platform == "youtube":
         return "https://accounts.google.com/o/oauth2/v2/auth?" + urlencode({
             "client_id": cid, "redirect_uri": redirect, "response_type": "code", "scope": YT_SCOPES,
-            "access_type": "offline", "prompt": "consent", "state": state})
+            "access_type": "offline", "prompt": "select_account consent", "state": state})
     if platform == "instagram" and ig_config():
         # exactly the login link Meta's dashboard gives for an "Instagram Login Compatible" configuration: the page
         # leads with "Continue with Instagram", so people sign in with Instagram, not a Facebook account
@@ -249,14 +261,16 @@ def connect_url(platform: str) -> str:
 
 
 def connect_finish(platform: str, code: str, state: str) -> dict:
-    _take_state(state, platform)
+    app = _take_state(state, platform)
     verifier = _pkce.pop(state or "", "")
     code = (code or "").split("#")[0]           # Instagram and Threads add "#_" to the code
     if not code:
         raise ValueError("The platform did not send a sign-in code. Try again.")
     if platform == "twitter":
         return _x_finish(code, verifier)
-    return {"youtube": _youtube_finish, "instagram": _instagram_finish, "tiktok": _tiktok_finish,
+    if platform == "youtube":
+        return _youtube_finish(code, app)
+    return {"instagram": _instagram_finish, "tiktok": _tiktok_finish,
             "linkedin": _linkedin_finish, "threads": _threads_finish}[platform](code)
 
 
@@ -379,8 +393,8 @@ def youtube_ready() -> bool:
     return can_connect("youtube")
 
 
-def _youtube_finish(code: str) -> dict:
-    cid, secret = app_keys("google")
+def _youtube_finish(code: str, app=None) -> dict:
+    cid, secret = app or app_keys("google")
     tok = _check(httpx.post("https://oauth2.googleapis.com/token", data={
         "code": code, "client_id": cid, "client_secret": secret,
         "redirect_uri": redirect_for("youtube"), "grant_type": "authorization_code"}, timeout=30), "Google sign-in").json()
@@ -393,7 +407,7 @@ def _youtube_finish(code: str) -> dict:
     item = ch["items"][0]
     acc = {"id": f"yt_{item['id']}", "platform": "youtube", "name": item["snippet"]["title"], "added": time.time(),
            "refresh_token": tok["refresh_token"], "access_token": tok["access_token"],
-           "expires": time.time() + tok.get("expires_in", 3600) - 60}
+           "expires": time.time() + tok.get("expires_in", 3600) - 60, **({"app": list(app)} if app else {})}
     _put(acc)
     return acc
 
@@ -401,7 +415,7 @@ def _youtube_finish(code: str) -> dict:
 def _yt_token(acc) -> str:
     if acc.get("expires", 0) > time.time():
         return acc["access_token"]
-    cid, secret = app_keys("google")
+    cid, secret = acc.get("app") or app_keys("google")      # Google renews a sign-in only for the app that made it
     tok = _check(httpx.post("https://oauth2.googleapis.com/token", data={
         "client_id": cid, "client_secret": secret,
         "refresh_token": acc["refresh_token"], "grant_type": "refresh_token"}, timeout=30),

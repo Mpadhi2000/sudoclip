@@ -85,7 +85,8 @@ the calendar, or let finished clips post themselves with a gap between them.
 ### Many accounts
 
 Connect more than one account on the same network, such as two YouTube channels and two Instagram pages, and choose
-where each clip goes. You sign in once for each account, and can disconnect any of them later.
+where each clip goes. You sign in once for each account, and can disconnect any of them later. Each YouTube account
+can use its own Google app, or share one.
 
 ![Several accounts connected on the Settings page](docs/accounts.jpg)
 

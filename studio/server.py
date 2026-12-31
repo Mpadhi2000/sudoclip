@@ -2248,6 +2248,15 @@ def apps_put(body: dict = Body(...)):
         raise HTTPException(400, str(e))
 
 
+@app.post("/api/apps/youtube/connect")
+def apps_connect(body: dict = Body(...)):
+    """Connect one more YouTube account with a Google app of its own. The secret comes in the body, never in an address."""
+    try:
+        return {"url": accounts.connect_url("youtube", accounts.account_app(body.get("client_id"), body.get("client_secret")))}
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
 @app.delete("/api/apps/{platform}")
 def apps_delete(platform: str):
     try:

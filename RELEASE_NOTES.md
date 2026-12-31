@@ -1,5 +1,25 @@
 # Release notes
 
+## 1.1.0 (31 December 2026)
+
+Connecting more than one YouTube account is easier.
+
+### New
+
+- Each YouTube account can use its own Google app. Press **Add another**, then paste that app's Client ID and Client secret.
+- You can also press **Use my saved app instead** and sign in several accounts with one app.
+
+### Changed
+
+- Google now always asks which account to use, so you can pick a different one.
+- Edit and Delete no longer show next to a network that has a connected account. They come back when you disconnect it.
+- The guide explains what to do when Google says "Access blocked".
+
+### Good to know
+
+- A separate app for each account works for YouTube only. The other networks use one saved app for all their accounts.
+- Accounts you already connected keep working. You don't need to connect them again.
+
 ## 1.0.0 (31 December 2026)
 
 The first SudoClip release.
