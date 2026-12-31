@@ -1,0 +1,49 @@
+# Release notes
+
+## 1.0.0 (31 December 2026)
+
+The first SudoClip release.
+
+### Making clips
+
+- Clips from YouTube, Twitch, Kick and other links, or from an uploaded file.
+- The AI scores each moment and writes the title, hook and hashtags.
+- Set the number of clips, their length and the lowest score, or leave them on automatic.
+- Tell the AI in your own words what to look for.
+- Mark a part of a video to clip it by hand, and re-trim a clip after it is made.
+- Retry a video that failed.
+
+### Look and editing
+
+- 23 caption styles, and styles of your own.
+- Layouts for talks, podcasts, two people and games with a facecam.
+- Studio editor with cuts, text, pictures, music, sound effects and zooms.
+- Translated captions, with fonts for Hindi, Urdu, Cyrillic and Vietnamese.
+
+### Live
+
+- Records Twitch, Kick and YouTube streams and clips them while they run.
+- Clip any part from the live timeline, or pause the AI.
+- Saved streamers can be recorded by themselves when they go live.
+
+### Posting and numbers
+
+- Posts to YouTube, Instagram, TikTok, X, LinkedIn and Threads.
+- Schedule one clip or many. There is no daily limit in SudoClip itself; the networks still have theirs.
+- Analytics page for YouTube and Instagram: views, likes and comments by day, account and clip.
+- Campaigns: browse, save, and add a campaign's logo, text and hashtags to its clips.
+
+### AI, login and storage
+
+- Several AI services in order, so the next one takes over when one fails.
+- An AI page with the requests and tokens each video used.
+- One owner login, with a password reset from the terminal.
+- Storage page to delete downloaded videos and keep the clips.
+- Alerts through Discord or Telegram.
+
+### Known limits
+
+- Analytics covers YouTube and Instagram only.
+- Speech is understood in English, Arabic and Russian.
+- With your own developer app, every network except YouTube and X needs SudoClip on an https address.
+- A Google app left in "Testing" signs you out every 7 days. Publish the app to stop that.
