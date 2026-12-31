@@ -6523,10 +6523,11 @@ async function drawSettings() {
           "Threads fetches each clip from this server, so SudoClip needs a public https address. Until Meta approves your app, only Threads testers you add can connect."]};
       const card = (pf, name, logo, bg, desc) => {
         const accs = mine(pf), st = setup?.[pf], open = S.setupOpen === pf, g = GUIDE[pf];
+        // the saved app can be changed or deleted only while no account is connected with it
         const act = (ok[pf] ? `<a class="btn sm primary" href="/oauth/${pf}/start">${ic("plus")}${accs.length ? "Add another" : "Connect"}</a>`
             : `<button class="btn sm${open ? " ghost" : ""}" data-act="appsetup" data-p="${pf}" aria-expanded="${open}">${open ? "Close" : "Set up"}</button>`)
-          + (ok[pf] ? `<button class="btn sm ghost" data-act="appsetup" data-p="${pf}" aria-expanded="${open}" aria-label="${open ? "Close" : "Edit"} the ${name} app">${open ? "Close" : "Edit"}</button>` : "")
-          + (st?.from_dashboard ? `<button class="btn sm ghost" data-act="appdelete" data-p="${pf}" data-n="${name}" aria-label="Delete the ${name} app">Delete</button>` : "");
+          + (ok[pf] && !accs.length ? `<button class="btn sm ghost" data-act="appsetup" data-p="${pf}" aria-expanded="${open}" aria-label="${open ? "Close" : "Edit"} the ${name} app">${open ? "Close" : "Edit"}</button>` : "")
+          + (st?.from_dashboard && !accs.length ? `<button class="btn sm ghost" data-act="appdelete" data-p="${pf}" data-n="${name}" aria-label="Delete the ${name} app">Delete</button>` : "");
         const panel = open && st ? `<div class="appsetup">
             <div class="as-top"><p class="sub">Make your own ${name} app once, in about five minutes.</p><a class="btn sm" href="${g[0]}" target="_blank" rel="noopener">Open ${g[1].replace(/^the /, "")} ${ic("upright")}</a></div>
             <ol>${g[2].map((x, i) => `<li><span class="zn-n">${i + 1}</span><span>${x}</span></li>`).join("")}</ol>
